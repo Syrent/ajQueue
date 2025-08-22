@@ -1,6 +1,7 @@
 package us.ajg0702.queue.platforms.velocity.server;
 
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.server.PingOptions;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import com.velocitypowered.api.proxy.server.ServerPing;
 import us.ajg0702.queue.api.AjQueueAPI;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 public class VelocityServer implements AdaptedServer {
 
@@ -41,13 +43,17 @@ public class VelocityServer implements AdaptedServer {
         return handle.getServerInfo().getName();
     }
 
+    public PingOptions pingOptions = PingOptions.builder()
+            .timeout(3000, TimeUnit.MILLISECONDS)
+            .build();
+
     @Override
     public CompletableFuture<AdaptedServerPing> ping(boolean debug, QueueLogger logger) {
         CompletableFuture<AdaptedServerPing> future = new CompletableFuture<>();
 
         long sent = System.currentTimeMillis();
 
-        CompletableFuture<ServerPing> serverPing = handle.ping();
+        CompletableFuture<ServerPing> serverPing = handle.ping(pingOptions);
 
         if(debug) logger.info("[pinger] [" + getName() + "] sending ping");
 
