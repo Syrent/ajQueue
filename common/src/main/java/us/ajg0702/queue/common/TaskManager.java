@@ -11,7 +11,9 @@ public class TaskManager {
 
     final ScheduledExecutorService executor = Executors.newScheduledThreadPool(1, new QueueThreadFactory("GENERIC"));
     final ScheduledExecutorService updateExecutor = Executors.newScheduledThreadPool(1, new QueueThreadFactory("UPDATE-EXECUTOR"));
-    final ExecutorService serversUpdateExecutor = Executors.newCachedThreadPool(new QueueThreadFactory("SERVER-UPDATE"));
+    ExecutorService serversUpdateExecutor = Executors.newThreadPerTaskExecutor(
+            Thread.ofVirtual().name("SERVER-UPDATE-", 0).factory()
+    );
 
     final QueueMain main;
     public TaskManager(QueueMain main) {
